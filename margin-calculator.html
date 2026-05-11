@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Margin Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f2;
+    --surface: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #6b6b6b;
+    --line: #e5e2dc;
+    --accent: #1a1a1a;
+    --good: #1f7a3a;
+    --good-bg: #e8f3ec;
+    --bad: #b91c2c;
+    --bad-bg: #fbeaec;
+    --target: 45;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter Tight', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    line-height: 1.5;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 460px;
+    padding: 36px 36px 32px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03), 0 8px 24px rgba(0,0,0,0.04);
+  }
+
+  .header {
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.01em;
+  }
+
+  .target-pill {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 3px 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .target-pill strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .currency {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  .suffix {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 12px;
+    pointer-events: none;
+    letter-spacing: 0.03em;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    padding: 12px 14px 12px 28px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    transition: border-color 0.15s, background 0.15s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"]:focus {
+    outline: none;
+    border-color: var(--ink);
+    background: var(--surface);
+  }
+
+  .result {
+    margin-top: 24px;
+    padding: 22px 20px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    transition: background 0.25s, border-color 0.25s;
+  }
+
+  .result.good {
+    background: var(--good-bg);
+    border-color: #c8e0d0;
+  }
+
+  .result.bad {
+    background: var(--bad-bg);
+    border-color: #f0c8cc;
+  }
+
+  .result-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .result-value {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 44px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    transition: color 0.25s;
+  }
+
+  .result.good .result-value { color: var(--good); }
+  .result.bad .result-value { color: var(--bad); }
+
+  .result-status {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 0.25s;
+  }
+
+  .result.good .result-status { color: var(--good); }
+  .result.bad .result-status { color: var(--bad); }
+
+  .footer {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .footer span strong {
+    color: var(--ink);
+    font-weight: 600;
+    margin-left: 4px;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 28px 22px 24px; }
+    h1 { font-size: 22px; }
+    .result-value { font-size: 38px; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>Margin Calculator</h1>
+      <div class="subtitle">Client rate vs. caregiver pay</div>
+      <div class="target-pill">Minimum margin <strong>45%</strong></div>
+    </div>
+
+    <div class="field">
+      <label for="rate">Client Rate</label>
+      <div class="input-wrap">
+        <span class="currency">$</span>
+        <input type="number" id="rate" step="0.01" min="0" placeholder="0.00" inputmode="decimal">
+        <span class="suffix">/ hr</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="pay">Caregiver Pay</label>
+      <div class="input-wrap">
+        <span class="currency">$</span>
+        <input type="number" id="pay" step="0.01" min="0" placeholder="0.00" inputmode="decimal">
+        <span class="suffix">/ hr</span>
+      </div>
+    </div>
+
+    <div class="result" id="result">
+      <div class="result-label">Margin</div>
+      <div class="result-value" id="margin">—</div>
+      <div class="result-status" id="status">Enter values above</div>
+    </div>
+
+    <div class="footer">
+      <span>Profit / hr<strong id="profit">—</strong></span>
+      <span>vs. minimum<strong id="delta">—</strong></span>
+    </div>
+  </div>
+
+<script>
+  const rateEl = document.getElementById('rate');
+  const payEl = document.getElementById('pay');
+  const marginEl = document.getElementById('margin');
+  const statusEl = document.getElementById('status');
+  const resultEl = document.getElementById('result');
+  const profitEl = document.getElementById('profit');
+  const deltaEl = document.getElementById('delta');
+  const TARGET = 45;
+
+  function fmt(n) {
+    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function calc() {
+    const rate = parseFloat(rateEl.value);
+    const pay = parseFloat(payEl.value);
+
+    if (isNaN(rate) || isNaN(pay) || rate <= 0) {
+      marginEl.textContent = '—';
+      statusEl.textContent = 'Enter values above';
+      profitEl.textContent = '—';
+      deltaEl.textContent = '—';
+      resultEl.classList.remove('good', 'bad');
+      return;
+    }
+
+    const profit = rate - pay;
+    const margin = (profit / rate) * 100;
+    const delta = margin - TARGET;
+
+    marginEl.textContent = margin.toFixed(1) + '%';
+    profitEl.textContent = '$' + fmt(profit);
+    deltaEl.textContent = (delta >= 0 ? '+' : '') + delta.toFixed(1) + ' pts';
+
+    resultEl.classList.remove('good', 'bad');
+    if (margin >= TARGET) {
+      resultEl.classList.add('good');
+      statusEl.textContent = '✓ Meets 45% minimum';
+    } else {
+      resultEl.classList.add('bad');
+      const short = (TARGET - margin).toFixed(1);
+      statusEl.textContent = `Below minimum by ${short} pts`;
+    }
+  }
+
+  rateEl.addEventListener('input', calc);
+  payEl.addEventListener('input', calc);
+  rateEl.focus();
+</script>
+</body>
+</html>
