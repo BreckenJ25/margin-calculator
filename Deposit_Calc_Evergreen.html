@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evergreen Deposit Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f2;
+    --surface: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #6b6b6b;
+    --line: #e5e2dc;
+    --bad: #b91c2c;
+    --bad-bg: #fbeaec;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter Tight', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    line-height: 1.5;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 480px;
+    padding: 36px 36px 32px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03), 0 8px 24px rgba(0,0,0,0.04);
+  }
+
+  .header {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.01em;
+  }
+
+  .target-pill {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 3px 10px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .target-pill strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .shift-row {
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .shift-row:last-of-type {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: none;
+  }
+
+  .shift-row-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .shift-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .remove-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px 8px;
+    border-radius: 4px;
+    transition: background 0.15s, color 0.15s;
+    font-family: inherit;
+  }
+
+  .remove-btn:hover {
+    background: var(--bad-bg);
+    color: var(--bad);
+  }
+
+  .shift-fields {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr 1fr;
+    gap: 10px;
+  }
+
+  .field-mini label {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 4px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .currency {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  .suffix {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 11px;
+    pointer-events: none;
+    letter-spacing: 0.02em;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    padding: 10px 32px 10px 12px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    transition: border-color 0.15s, background 0.15s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"].with-currency {
+    padding-left: 22px;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"]:focus {
+    outline: none;
+    border-color: var(--ink);
+    background: var(--surface);
+  }
+
+  .ot-toggle {
+    margin-top: 10px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 0;
+    transition: color 0.15s;
+  }
+
+  .ot-toggle:hover {
+    color: var(--ink);
+  }
+
+  .ot-config {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ot-config-text {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ot-threshold {
+    width: 56px !important;
+    padding: 4px 6px !important;
+    font-size: 13px !important;
+    text-align: center;
+    background: var(--surface) !important;
+  }
+
+  .ot-config-text strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .ot-remove {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: background 0.15s, color 0.15s;
+    font-family: inherit;
+    flex-shrink: 0;
+  }
+
+  .ot-remove:hover {
+    background: var(--bad-bg);
+    color: var(--bad);
+  }
+
+  .add-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 10px;
+    background: transparent;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, border-style 0.15s;
+  }
+
+  .add-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+    border-style: solid;
+  }
+
+  .result {
+    margin-top: 22px;
+    padding: 22px 20px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .result-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .result-value {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 44px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .result-status {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .breakdown {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .breakdown-row .value {
+    color: var(--ink);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .breakdown-row.subtotal {
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+    color: var(--ink);
+  }
+
+  .breakdown-row.subtotal .value {
+    font-weight: 600;
+  }
+
+  .breakdown-shift-title {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 6px;
+    margin-bottom: -2px;
+  }
+
+  .breakdown-shift-title:first-child { margin-top: 0; }
+
+  @media (max-width: 480px) {
+    .card { padding: 28px 22px 24px; }
+    h1 { font-size: 22px; }
+    .result-value { font-size: 36px; }
+    .shift-fields {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas: "rate rate" "hours shifts";
+      gap: 12px 10px;
+    }
+    .field-rate { grid-area: rate; }
+    .field-hours { grid-area: hours; }
+    .field-shifts { grid-area: shifts; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>Evergreen Deposit Calculator</h1>
+      <div class="subtitle">Two-week anticipated care cost</div>
+      <div class="target-pill">Optional overtime <strong>1.5×</strong> per shift</div>
+    </div>
+
+    <div id="shifts-list"></div>
+
+    <button type="button" class="add-btn" id="add-shift">+ Add Shift Type</button>
+
+    <div class="result">
+      <div class="result-label">Two-Week Deposit</div>
+      <div class="result-value" id="deposit">—</div>
+      <div class="result-status" id="status">Enter shift details above</div>
+    </div>
+
+    <div class="breakdown" id="breakdown" style="display:none;"></div>
+  </div>
+
+<script>
+  const shiftsList = document.getElementById('shifts-list');
+  const addBtn = document.getElementById('add-shift');
+  const depositEl = document.getElementById('deposit');
+  const statusEl = document.getElementById('status');
+  const breakdownEl = document.getElementById('breakdown');
+
+  const OT_MULT = 1.5;
+
+  function money(n) {
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function num(n) {
+    return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, '');
+  }
+
+  function makeShiftRow(initial = {}) {
+    const row = document.createElement('div');
+    row.className = 'shift-row';
+    row.innerHTML = `
+      <div class="shift-row-header">
+        <span class="shift-label">Shift</span>
+        <button type="button" class="remove-btn" aria-label="Remove shift" title="Remove">×</button>
+      </div>
+      <div class="shift-fields">
+        <div class="field-mini field-hours">
+          <label>Hours</label>
+          <div class="input-wrap">
+            <input type="number" class="hours-input" step="0.5" min="0" max="24" value="${initial.hours ?? 12}" inputmode="decimal">
+            <span class="suffix">hr</span>
+          </div>
+        </div>
+        <div class="field-mini field-rate">
+          <label>Client Rate</label>
+          <div class="input-wrap">
+            <span class="currency">$</span>
+            <input type="number" class="rate-input with-currency" step="0.01" min="0" value="${initial.rate ?? ''}" placeholder="0.00" inputmode="decimal">
+            <span class="suffix">/hr</span>
+          </div>
+        </div>
+        <div class="field-mini field-shifts">
+          <label>× / Week</label>
+          <div class="input-wrap">
+            <input type="number" class="shifts-input" step="1" min="0" value="${initial.shifts ?? 7}" inputmode="numeric">
+            <span class="suffix">/wk</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="ot-toggle">+ Add Overtime</button>
+      <div class="ot-config" style="display:none;">
+        <div class="ot-config-text">
+          <span>Overtime after</span>
+          <input type="number" class="ot-threshold" step="0.5" min="0" max="24" value="${initial.otThreshold ?? 8}" inputmode="decimal">
+          <span>hrs at <strong>1.5×</strong></span>
+        </div>
+        <button type="button" class="ot-remove" aria-label="Remove overtime" title="Remove overtime">×</button>
+      </div>
+    `;
+
+    const otToggle = row.querySelector('.ot-toggle');
+    const otConfig = row.querySelector('.ot-config');
+    const otRemove = row.querySelector('.ot-remove');
+
+    otToggle.addEventListener('click', () => {
+      otToggle.style.display = 'none';
+      otConfig.style.display = 'flex';
+      calc();
+    });
+
+    otRemove.addEventListener('click', () => {
+      otConfig.style.display = 'none';
+      otToggle.style.display = 'block';
+      calc();
+    });
+
+    if (initial.otEnabled) {
+      otToggle.style.display = 'none';
+      otConfig.style.display = 'flex';
+    }
+
+    row.querySelectorAll('input').forEach(input => input.addEventListener('input', calc));
+    row.querySelector('.remove-btn').addEventListener('click', () => {
+      row.remove();
+      updateShiftLabels();
+      calc();
+    });
+    return row;
+  }
+
+  function updateShiftLabels() {
+    const rows = shiftsList.querySelectorAll('.shift-row');
+    const multi = rows.length > 1;
+    rows.forEach((row, i) => {
+      const header = row.querySelector('.shift-row-header');
+      if (multi) {
+        header.style.display = 'flex';
+        row.querySelector('.shift-label').textContent = `Shift ${i + 1}`;
+      } else {
+        header.style.display = 'none';
+      }
+    });
+  }
+
+  function addShift(initial) {
+    shiftsList.appendChild(makeShiftRow(initial));
+    updateShiftLabels();
+    calc();
+  }
+
+  function calc() {
+    const rows = shiftsList.querySelectorAll('.shift-row');
+    const lines = [];
+    let totalPerWeek = 0;
+    let totalShifts = 0;
+
+    rows.forEach((row, i) => {
+      const hours = parseFloat(row.querySelector('.hours-input').value);
+      const rate = parseFloat(row.querySelector('.rate-input').value);
+      const shifts = parseFloat(row.querySelector('.shifts-input').value);
+      if (isNaN(hours) || hours <= 0 || isNaN(rate) || rate <= 0 || isNaN(shifts) || shifts <= 0) return;
+
+      const otEnabled = row.querySelector('.ot-config').style.display === 'flex';
+      let otThreshold = parseFloat(row.querySelector('.ot-threshold').value);
+      if (isNaN(otThreshold) || otThreshold < 0) otThreshold = 0;
+
+      let regHrs, otHrs, regPay, otPay;
+      if (otEnabled) {
+        regHrs = Math.min(hours, otThreshold);
+        otHrs = Math.max(0, hours - otThreshold);
+        regPay = regHrs * rate;
+        otPay = otHrs * rate * OT_MULT;
+      } else {
+        regHrs = hours;
+        otHrs = 0;
+        regPay = hours * rate;
+        otPay = 0;
+      }
+
+      const perShift = regPay + otPay;
+      const perWeek = perShift * shifts;
+
+      totalPerWeek += perWeek;
+      totalShifts += shifts;
+      lines.push({ index: i + 1, hours, rate, shifts, otEnabled, otThreshold, regHrs, otHrs, regPay, otPay, perShift, perWeek });
+    });
+
+    if (lines.length === 0) {
+      depositEl.textContent = '—';
+      statusEl.textContent = 'Enter shift details above';
+      breakdownEl.style.display = 'none';
+      return;
+    }
+
+    const deposit = totalPerWeek * 2;
+    const totalBiweekly = totalShifts * 2;
+    depositEl.textContent = money(deposit);
+    statusEl.textContent = `Covers ${num(totalBiweekly)} shift${totalBiweekly === 1 ? '' : 's'} over 2 weeks`;
+
+    renderBreakdown(lines, totalPerWeek);
+  }
+
+  function renderBreakdown(lines, totalPerWeek) {
+    breakdownEl.style.display = 'flex';
+    breakdownEl.innerHTML = '';
+    const multi = lines.length > 1;
+
+    lines.forEach(line => {
+      if (multi) {
+        const title = document.createElement('div');
+        title.className = 'breakdown-shift-title';
+        title.textContent = `Shift ${line.index}`;
+        breakdownEl.appendChild(title);
+      }
+
+      if (line.otEnabled && line.otHrs > 0) {
+        const regRow = document.createElement('div');
+        regRow.className = 'breakdown-row';
+        regRow.innerHTML = `<span>Regular  ${num(line.regHrs)} hr × ${money(line.rate)}</span><span class="value">${money(line.regPay)}</span>`;
+        breakdownEl.appendChild(regRow);
+
+        const otRow = document.createElement('div');
+        otRow.className = 'breakdown-row';
+        otRow.innerHTML = `<span>Overtime  ${num(line.otHrs)} hr × ${money(line.rate * OT_MULT)}</span><span class="value">${money(line.otPay)}</span>`;
+        breakdownEl.appendChild(otRow);
+
+        const psRow = document.createElement('div');
+        psRow.className = 'breakdown-row subtotal';
+        psRow.innerHTML = `<span>Per shift</span><span class="value">${money(line.perShift)}</span>`;
+        breakdownEl.appendChild(psRow);
+      } else {
+        const row = document.createElement('div');
+        row.className = 'breakdown-row';
+        row.innerHTML = `<span>${num(line.hours)} hr × ${money(line.rate)}</span><span class="value">${money(line.perShift)}</span>`;
+        breakdownEl.appendChild(row);
+      }
+
+      const wkRow = document.createElement('div');
+      wkRow.className = 'breakdown-row';
+      wkRow.innerHTML = `<span>Per week  × ${num(line.shifts)} shifts</span><span class="value">${money(line.perWeek)}</span>`;
+      breakdownEl.appendChild(wkRow);
+    });
+
+    if (multi) {
+      const totalRow = document.createElement('div');
+      totalRow.className = 'breakdown-row subtotal';
+      totalRow.innerHTML = `<span>Total per week</span><span class="value">${money(totalPerWeek)}</span>`;
+      breakdownEl.appendChild(totalRow);
+    }
+  }
+
+  addBtn.addEventListener('click', () => addShift());
+  addShift();
+  shiftsList.querySelector('.rate-input').focus();
+</script>
+</body>
+</html>
